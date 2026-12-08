@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ANFR: an architecture for federated learning, with ImageNet weights</title>
-<meta name="description" content="A ResNet-50 built for federated learning: weight standardization and channel attention in every block, best or joint best in 11 of 12 federated settings and 3.4 points down under differential privacy. TMLR 2025, code and ImageNet weights.">
+<meta name="description" content="A ResNet-50 built for federated learning, with weight standardization and channel attention in every block. Among five ResNet-50 variants it scored highest or level in 11 of 12 federated settings. TMLR 2025, with code and ImageNet weights.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ANFR: an architecture built for federated learning">
 <meta property="og:description" content="Weight standardization and channel attention in every block. TMLR 2025, with ImageNet weights on Hugging Face.">
@@ -189,7 +189,7 @@
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
         <h1 id="hero-h">An architecture built for federated learning</h1>
-        <p class="hero__lead">ANFR swaps batch statistics for weight standardization and channel attention, so a ResNet-50 holds up under client heterogeneity and differential privacy.</p>
+        <p class="hero__lead">ANFR replaces batch normalization in a ResNet-50 with weight standardization and adds channel attention to every block. Among ResNet-50 variants, it scored highest or level in 11 of 12 federated settings.</p>
         <div class="btn-row"><a class="btn btn--primary" href="https://openreview.net/pdf?id=GtdYFLsblb">Read the paper</a><a class="btn btn--secondary" href="https://huggingface.co/adcw447">Get the weights</a></div>
         <p class="hero__proof">TMLR 2025, with ImageNet weights that load in timm.</p>
       </div>
@@ -228,7 +228,7 @@ model = timm.create_model(
       <div class="grid">
         <h2 class="span-5" id="results-h">Results in global federated learning</h2>
         <div class="span-6 start-7 stack-4">
-          <p class="muted">Five ResNet-50 backbones under four aggregation methods on three datasets, from Table 2. Pick a setting to compare them.</p>
+          <p class="muted">Five ResNet-50 backbones under four aggregation methods on three datasets, from Table 2, as the mean and standard deviation of three seeds. On FedChest the margins are 0.23 AUROC or less, so read them as ties. Pick a setting to compare them.</p>
           <a class="link" href="https://openreview.net/pdf?id=GtdYFLsblb">See every table in the paper</a>
         </div>
       </div>
@@ -264,7 +264,7 @@ model = timm.create_model(
     <div class="wrap">
       <div class="dp-head">
         <div class="section-head">
-          <h2 id="privacy-h">Federated learning with differential privacy, 3.4 points lost. <span class="muted">Group normalization loses 17.5 at the same budget.</span></h2>
+          <h2 id="privacy-h">Federated learning with differential privacy on FedPathology, 3.4 points lost. <span class="muted">Group normalization loses 17.5 at the same budget.</span></h2>
         </div>
         <button class="dp-switch" type="button" role="switch" aria-checked="false" id="dp-switch"><span class="dp-switch__knob" aria-hidden="true"></span>Train with DP-SGD at ε&nbsp;=&nbsp;1</button>
       </div>
@@ -276,15 +276,15 @@ model = timm.create_model(
     <div class="wrap stack-7">
       <div class="grid grid--top">
         <h2 class="span-5" id="method-h">Inside the architecture</h2>
-        <p class="span-6 start-7">Every block standardizes its weights, then a channel attention module rescales its feature maps. Attention learns to raise the channels that stay stable across clients and to damp the ones that shift.</p>
+        <p class="span-6 start-7">Every block standardizes its weights, then a channel attention module rescales its feature maps. The design rests on a hypothesis: attention can raise the channels that stay stable across clients and damp the ones that shift.</p>
       </div>
       <div class="anfr-fig" role="region" tabindex="0" aria-label="Figure 1 of the paper">
-        <img src="assets/img/anfr-figure-1.png" alt="Two clients see the same classes under different color shifts. Channel attention boosts an edge channel that both share and suppresses a color channel that differs between them." width="1429" height="312" loading="lazy" decoding="async">
+        <img src="assets/img/anfr-figure-1.png" alt="Illustration of the hypothesis: two clients see the same classes under different color shifts, and channel attention boosts an edge channel that both share and suppresses a color channel that differs between them." width="1429" height="312" loading="lazy" decoding="async">
       </div>
       <div class="grid anfr-facts" id="weights">
         <div class="span-4"><h3>Federated aggregation methods</h3><p>Works with FedAvg, FedProx, FedAdam and SCAFFOLD, and with FedPer for personalized learning.</p></div>
-        <div class="span-4"><h3>ImageNet weights for the architecture</h3><p>Checkpoints with SE, ECA and CBAM attention, at 80.4 to 80.61 top-1.</p></div>
-        <div class="span-4"><h3>Architecture overhead</h3><p>About 10% more time per training step than a batch-normalized ResNet, and less memory.</p></div>
+        <div class="span-4"><h3>ImageNet weights for the architecture</h3><p>Checkpoints with SE, ECA and CBAM attention, at 80.37 to 80.61% top-1.</p></div>
+        <div class="span-4"><h3>Architecture overhead</h3><p>On an A100, a forward pass takes 1.24× (ECA) to 1.38× (SE) as long as a batch-normalized ResNet-50 and uses 4 to 7% less memory. On CPU, a 26-layer ECA model trains about 10% slower per step.</p></div>
       </div>
     </div>
   </section>
@@ -294,7 +294,7 @@ model = timm.create_model(
       <div class="grid grid--top">
         <div class="span-5 section-head"><h2 id="questions-h">Questions about ANFR</h2></div>
         <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Which aggregation methods does the architecture work with?</h3><p>Any. The paper tests FedAvg, FedProx, FedAdam and SCAFFOLD, and FedPer for personalized learning, where ANFR scores highest on both benchmarks.</p></div>
+          <div class="faq__item"><h3>Which aggregation methods does the architecture work with?</h3><p>Methods that do not rely on batch normalization layers. FedBN and FixBN act on those layers, so they do not apply. The paper tests FedAvg, FedProx, FedAdam and SCAFFOLD, and FedPer for personalized learning, where ANFR leads on Fed-ISIC2019 and ties the best baseline on FedChest.</p></div>
           <div class="faq__item"><h3>Why does the architecture drop batch normalization?</h3><p>Batch normalization needs large batches and does not work with differential privacy. Group normalization, its usual stand-in, does not reliably beat it.</p></div>
           <div class="faq__item"><h3>How do I load the weights in my code?</h3><p>Call <code translate="no">timm.create_model</code> with the Hub id and <code translate="no">pretrained=True</code>. For the CBAM variant, import <code translate="no">fl_bench/networks/anfr.py</code> first.</p></div>
           <div class="faq__item" id="cite"><h3>How do I cite the research?</h3>

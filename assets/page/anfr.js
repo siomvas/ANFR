@@ -25,7 +25,7 @@
   function el(tag, a, p) { var n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in a) n.setAttribute(k, a[k]); if (p) p.appendChild(n); return n; }
   function rank(v) {
     var a = v[4][0], best = Math.max.apply(null, v.slice(0, 4).map(function (x) { return x[0]; }));
-    return a > best ? "Best" : a === best ? "Joint best" : "Second";
+    return a > best ? "Highest mean" : a === best ? "Tied" : "Second";
   }
 
   /* ---- Table 2 explorer ---- */
